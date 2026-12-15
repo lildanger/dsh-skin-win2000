@@ -68,12 +68,12 @@ window.__ModuleLoader__.load({
             "--dsw-alias-brand-text": "#003C74",
             "--dsw-alias-label-primary": "#000000",
             "--dsw-alias-label-primary-bluish": "#003C74",
-            "--dsw-alias-label-primary-dimmed": "#000000",
+            "--dsw-alias-label-primary-dimmed": "#444444",
             "--dsw-alias-label-primary-foreground": "#EDEDED",
             "--dsw-alias-label-primary-inverted": "#EDEDED",
             "--dsw-alias-label-secondary": "#333333",
             "--dsw-alias-label-tertiary": "#555555",
-            "--dsw-alias-label-dimmed": "#808080",
+            "--dsw-alias-label-dimmed": "#6B6B6B",
             "--dsw-alias-label-caption": "#555555",
             "--dsw-alias-menu-icon": "#000000",
             "--dsw-alias-link": "#0000FF",
@@ -208,13 +208,13 @@ window.__ModuleLoader__.load({
             /* syntax colours for the deep grey code surface */
             "--shiki-foreground": "#000000",
             "--shiki-background": "#C8C4BC",
-            "--shiki-token-constant": "#003C74",
+            "--shiki-token-constant": "#0A246A",
             "--shiki-token-string": "#006400",
             "--shiki-token-string-expression": "#006400",
             "--shiki-token-comment": "#5A5855",
             "--shiki-token-keyword": "#A80000",
             "--shiki-token-parameter": "#5A5855",
-            "--shiki-token-function": "#003C74",
+            "--shiki-token-function": "#1B3F7A",
             "--shiki-token-punctuation": "#333333",
             "--shiki-token-link": "#0000FF",
             /* the one gradient the theme paints behind reasoning text */
@@ -236,7 +236,7 @@ window.__ModuleLoader__.load({
             "--dsw-alias-markdown-code-block-banner": "#BFBBB2",
             "--dsw-alias-markdown-inline-code": "#C8C4BC",
             "--dsw-alias-markdown-citation": "#D8D4C4",
-            "--dsw-alias-markdown-placeholder": "#808080",
+            "--dsw-alias-markdown-placeholder": "#555555",
             "--dsw-alias-markdown-tag": "#C8C4BC",
             "--dsw-alias-markdown-code-segment-selected": "#C8C4BC",
             "--dsw-alias-markdown-code-segment-unselected": "#BFBBB2",
@@ -255,14 +255,14 @@ window.__ModuleLoader__.load({
             "--dsw-alias-state-business-primary": "#0A246A",
             "--dsw-alias-state-business-tertiary": "#C1D2EE",
             "--dsw-alias-state-error-primary": "#CC0000",
-            "--dsw-alias-state-error-secondary": "#CC0000",
-            "--dsw-alias-state-idle-primary": "#ACA899",
+            "--dsw-alias-state-error-secondary": "#A80000",
+            "--dsw-alias-state-idle-primary": "#777264",
             "--dsw-alias-state-success-primary": "#008000",
             "--dsw-alias-state-success-secondary": "#2E7D32",
             "--dsw-alias-state-success-tertiary": "#D6EFD6",
             "--dsw-alias-state-warn-label": "#7F6000",
-            "--dsw-alias-state-warn-primary": "#A08000",
-            "--dsw-alias-state-warn-secondary": "#C0A040",
+            "--dsw-alias-state-warn-primary": "#8A6D00",
+            "--dsw-alias-state-warn-secondary": "#6F5500",
             "--dsw-alias-state-warn-tertiary": "#FFF4CE",
 
             /* diffs */
@@ -270,10 +270,10 @@ window.__ModuleLoader__.load({
             "--dsw-alias-code-diff-deleted": "#CC000033",
             "--dsw-alias-file-diff-added-bg": "#CCFFCC",
             "--dsw-alias-file-diff-added-gutter": "#B4EEB4",
-            "--dsw-alias-file-diff-added-marker": "#008000",
+            "--dsw-alias-file-diff-added-marker": "#1E6B2E",
             "--dsw-alias-file-diff-deleted-bg": "#FFCCCC",
             "--dsw-alias-file-diff-deleted-gutter": "#FFB4B4",
-            "--dsw-alias-file-diff-deleted-marker": "#CC0000",
+            "--dsw-alias-file-diff-deleted-marker": "#A12626",
 
             /* onboarding */
             "--dsw-alias-onboarding-accent": "#0A246A",
@@ -301,7 +301,7 @@ window.__ModuleLoader__.load({
             "--dsw-alias-brand-text": "#003C74",
             "--dsw-alias-brand-primary-new-colorprimary-new-color": "#0A246A",
             "--dsw-alias-label-primary-bluish": "#003C74",
-            "--dsw-alias-label-dimmed": "#808080",
+            "--dsw-alias-label-dimmed": "#6B6B6B",
             "--dsw-alias-button-primary-hover": "#003C74",
             "--dsw-alias-button-primary-dimmed": "#D4D0C8",
             "--dsw-alias-button-floating-fill": "#D4D0C8",
@@ -328,11 +328,11 @@ window.__ModuleLoader__.load({
             "--dsw-alias-settings-card-stroke": "#ACA899",
             "--dsw-alias-state-business-primary": "#0A246A",
             "--dsw-alias-state-business-tertiary": "#C1D2EE",
-            "--dsw-alias-state-idle-primary": "#ACA899",
+            "--dsw-alias-state-idle-primary": "#777264",
             "--dsw-alias-markdown-code-block-banner": "#C8C4BC",
             "--dsw-alias-markdown-inline-code": "#C8C4BC",
             "--dsw-alias-markdown-citation": "#D8D4C4",
-            "--dsw-alias-markdown-placeholder": "#ACA899",
+            "--dsw-alias-markdown-placeholder": "#555555",
             "--dsw-alias-markdown-tag": "#D8D4C4",
             "--dsw-alias-markdown-code-segment-unselected": "#C8C4BC",
             "--dsw-alias-onboarding-accent": "#0A246A",
@@ -437,9 +437,18 @@ window.__ModuleLoader__.load({
         const darkValue = (name, value) => /mask/.test(name)
             ? value
             : value.replace(/#([0-9a-f]{6})([0-9a-f]{2})?/gi, (whole, rgb, alpha) => "#" + mirrorColor(rgb) + (alpha ?? ""));
-        const DARK_TOKENS = Object.fromEntries(
-            Object.entries(WIN2000_TOKENS).map(([name, value]) => [name, darkValue(name, value)]),
-        );
+        /** Pure blue sits at lightness 0.5 and mirrors to itself, so the links
+         *  need a light classic blue of their own on the dark surfaces. */
+        const DARK_OVERRIDES = {
+            "--dsw-alias-link": "#8EA2FF",
+            "--shiki-token-link": "#8EA2FF",
+        };
+        const DARK_TOKENS = {
+            ...Object.fromEntries(
+                Object.entries(WIN2000_TOKENS).map(([name, value]) => [name, darkValue(name, value)]),
+            ),
+            ...DARK_OVERRIDES,
+        };
 
         /** Flatten a palette into declarations; `!important` defends it against
          *  the theme presenter's body inline tokens. */
@@ -482,7 +491,7 @@ body[data-dsh-skin="win2000"] :is(button,summary){box-shadow:inset 1px 1px 0 #F5
 body[data-dsh-skin="win2000"] :is(button,summary):hover{box-shadow:inset 1px 1px 0 #F5F5F5,inset -1px -1px 0 #000000,inset 2px 2px 0 #DFDFDF,inset -2px -2px 0 #808080,inset 0 0 0 100px var(--dsh-skin-sheen)}
 body[data-dsh-skin="win2000"] :is(button,summary):active,body[data-dsh-skin="win2000"] button[aria-pressed="true"]{box-shadow:inset 1px 1px 0 #000000,inset -1px -1px 0 #F5F5F5,inset 2px 2px 0 #808080,inset -2px -2px 0 #DFDFDF,inset 0 0 0 100px var(--dsh-skin-sheen)}
 body[data-dsh-skin="win2000"] :is(button,summary):focus-visible{outline:1px dotted #000;outline-offset:-4px}
-body[data-dsh-skin="win2000"] :is(input,textarea,select,[role="textbox"],[contenteditable="true"]){box-shadow:inset 1px 1px 0 #808080,inset -1px -1px 0 #F5F5F5,inset 2px 2px 0 #000000,inset -2px -2px 0 #DFDFDF;background:#F4F4F4 !important;color:#000000 !important}
+body[data-dsh-skin="win2000"] :is(input,textarea,select,[role="textbox"],[contenteditable="true"]):not(:disabled){box-shadow:inset 1px 1px 0 #808080,inset -1px -1px 0 #F5F5F5,inset 2px 2px 0 #000000,inset -2px -2px 0 #DFDFDF;background:#F4F4F4 !important;color:#000000 !important}
 body[data-dsh-skin="win2000"] :is(input,textarea,select,[role="textbox"],[contenteditable="true"]):focus{outline:none}
 body[data-dsh-skin="win2000"] :is([role="dialog"],[role="alertdialog"]){box-shadow:inset 1px 1px 0 #F5F5F5,inset -1px -1px 0 #000000,inset 2px 2px 0 #DFDFDF,inset -2px -2px 0 #808080}
 body[data-dsh-skin="win2000"] :is(pre,table,fieldset){box-shadow:inset 1px 1px 0 #808080,inset -1px -1px 0 #F5F5F5,inset 2px 2px 0 #000000,inset -2px -2px 0 #DFDFDF}
@@ -656,11 +665,14 @@ body[data-dsh-skin="win2000"][data-dsh-skin-dark]{@@DARK@@}
 body[data-dsh-skin="win2000"][data-dsh-skin-dark]{@@DARKVARS@@;--dsh-skin-sheen:#A6CAF01f;--dsh-skin-shadow-raised:inset 1px 1px 0 var(--dsh-dark-light),inset -1px -1px 0 #000000,inset 2px 2px 0 var(--dsh-dark-face),inset -2px -2px 0 var(--dsh-dark-shadow);--dsh-skin-shadow-sunken:inset 1px 1px 0 var(--dsh-dark-shadow),inset -1px -1px 0 var(--dsh-dark-light),inset 2px 2px 0 #000000,inset -2px -2px 0 var(--dsh-dark-face);--dsh-skin-shadow-active:inset 1px 1px 0 #000000,inset -1px -1px 0 var(--dsh-dark-light),inset 2px 2px 0 var(--dsh-dark-shadow),inset -2px -2px 0 var(--dsh-dark-face);background-color:var(--dsh-dark-surface) !important;color:#EDEDED !important}
 body[data-dsh-skin="win2000"][data-dsh-skin-dark]{color-scheme:dark}
 body[data-dsh-skin="win2000"][data-dsh-skin-dark] *::selection{background:#26418C !important;color:#EDEDED !important}
-body[data-dsh-skin="win2000"][data-dsh-skin-dark] :is(button,summary):not([aria-selected="true"]):not([aria-current="true"]):not([data-selected="true"]):not([class*="_selected"]){color:#EDEDED !important;background:var(--dsh-dark-surface) !important;box-shadow:var(--dsh-skin-shadow-raised)}
+body[data-dsh-skin="win2000"][data-dsh-skin-dark] :is(button,summary):not([aria-selected="true"]):not([aria-current="true"]):not([data-selected="true"]):not([class*="_selected"]){box-shadow:var(--dsh-skin-shadow-raised)}
+/* Fallback paint for unstyled buttons only: zero specificity, so a component's
+   own fill/colour (primary, stop, pressed, disabled) always wins. */
+:where(body[data-dsh-skin="win2000"][data-dsh-skin-dark]) :where(button,summary){background:var(--dsh-dark-surface);color:#EDEDED}
 body[data-dsh-skin="win2000"][data-dsh-skin-dark] :is(button,summary):hover{box-shadow:var(--dsh-skin-shadow-raised),inset 0 0 0 100px var(--dsh-skin-sheen)}
 body[data-dsh-skin="win2000"][data-dsh-skin-dark] :is(button,summary):active,body[data-dsh-skin="win2000"][data-dsh-skin-dark] button[aria-pressed="true"]{box-shadow:var(--dsh-skin-shadow-active),inset 0 0 0 100px var(--dsh-skin-sheen)}
 body[data-dsh-skin="win2000"][data-dsh-skin-dark] :is(button,summary):focus-visible{outline:1px dotted #EDEDED;outline-offset:-4px}
-body[data-dsh-skin="win2000"][data-dsh-skin-dark] :is(input,textarea,select,[role="textbox"],[contenteditable="true"]){background:var(--dsh-dark-paper) !important;color:#EDEDED !important;box-shadow:var(--dsh-skin-shadow-sunken)}
+body[data-dsh-skin="win2000"][data-dsh-skin-dark] :is(input,textarea,select,[role="textbox"],[contenteditable="true"]):not(:disabled){background:var(--dsh-dark-paper) !important;color:#EDEDED !important;box-shadow:var(--dsh-skin-shadow-sunken)}
 body[data-dsh-skin="win2000"][data-dsh-skin-dark] :is([role="dialog"],[role="alertdialog"]){box-shadow:var(--dsh-skin-shadow-raised)}
 body[data-dsh-skin="win2000"][data-dsh-skin-dark] :is(pre,table,fieldset){box-shadow:var(--dsh-skin-shadow-sunken)}
 body[data-dsh-skin="win2000"][data-dsh-skin-dark] :is([role="button"],[role="tab"],[role="option"],[role="menuitem"]):not([aria-pressed="true"]):not([aria-selected="true"]):not([aria-current="true"]):not([data-selected="true"]):not([class*="_selected"]){background:var(--dsh-dark-surface) !important}

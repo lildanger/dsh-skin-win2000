@@ -287,6 +287,28 @@ assert(darkShiki >= 11, "the dark block must repaint the syntax colours too");
 assert(css.includes("--shiki-background:#C8C4BC"), "the syntax background must match the code surface");
 assert(css.includes("--dsw-static-neutral-00:#EDEDED !important"), "the static ramp may not fall back to white");
 assert(css.includes("--dsw-linear-gradient-think:linear-gradient(180deg,#D4D0C8"), "the reasoning wash must be repainted");
+// State colours must survive the dark block: the generic button rule used to
+// force every button to the surface, erasing pressed, stop-red and disabled.
+const darkCss = css.slice(darkStart);
+assert(!darkCss.includes(':is(button,summary):not([aria-selected="true"]):not([aria-current="true"]):not([data-selected="true"]):not([class*="_selected"]){color:#EDEDED !important;background:var(--dsh-dark-surface) !important'), "the dark button rule must not overwrite state fills or disabled text");
+assert(darkCss.includes(':where(body[data-dsh-skin="win2000"][data-dsh-skin-dark]) :where(button,summary){background:var(--dsh-dark-surface);color:#EDEDED}'), "a zero-specificity dark button fallback must remain for unstyled buttons");
+assert(css.includes('body[data-dsh-skin="win2000"] :is(input,textarea,select,[role="textbox"],[contenteditable="true"]):not(:disabled){'), "disabled inputs must keep the component's dimmed styling in light mode");
+assert(css.includes('body[data-dsh-skin="win2000"][data-dsh-skin-dark] :is(input,textarea,select,[role="textbox"],[contenteditable="true"]):not(:disabled){'), "disabled inputs must keep the component's dimmed styling in dark mode");
+assert(darkCss.includes("--dsw-alias-link:#8EA2FF !important"), "dark links must use a light classic blue, not mirrored pure blue");
+assert(darkCss.includes("--shiki-token-link:#8EA2FF !important"), "links inside dark code blocks must match the light blue");
+// Distinct roles keep distinct colours: primary/secondary states, dimmed text,
+// idle dots, and diff markers must not collapse onto one value.
+assert(css.includes("--dsw-alias-label-primary-dimmed:#444444 !important"), "primary-dimmed text must be dimmer than primary");
+assert(css.includes("--dsw-alias-label-dimmed:#6B6B6B !important"), "label-dimmed must stay readable");
+assert(css.includes("--dsw-alias-state-idle-primary:#777264 !important"), "idle state dots must stand off the surface");
+assert(css.includes("--dsw-alias-markdown-placeholder:#555555 !important"), "markdown placeholders must be readable on code");
+assert(css.includes("--dsw-alias-state-error-secondary:#A80000 !important"), "secondary error must differ from primary error");
+assert(css.includes("--dsw-alias-state-warn-primary:#8A6D00 !important"), "warning primary must be readable on the light surface");
+assert(css.includes("--dsw-alias-state-warn-secondary:#6F5500 !important"), "warning text must be readable on the light surface");
+assert(css.includes("--dsw-alias-file-diff-added-marker:#1E6B2E !important"), "diff added marker must differ from the success state colour");
+assert(css.includes("--dsw-alias-file-diff-deleted-marker:#A12626 !important"), "diff deleted marker must differ from the error state colour");
+assert(css.includes("--shiki-token-constant:#0A246A !important"), "syntax constant must not reuse the brand blue");
+assert(css.includes("--shiki-token-function:#1B3F7A !important"), "syntax function must not reuse the brand blue");
 
 // ---- projection ---------------------------------------------------------
 equal(body.getAttribute("data-dsh-skin"), "win2000", "apply must dress the document");

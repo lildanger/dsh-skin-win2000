@@ -3,7 +3,7 @@
 DSH Web GUI 的 Windows 2000 皮肤插件。单文件客户端 bundle，无构建步骤。
 
 **仓库**：<https://github.com/lildanger/dsh-skin-win2000>（public）
-**npm**：<https://www.npmjs.com/package/dsh-skin-win2000>（当前 `1.3.2`）
+**npm**：<https://www.npmjs.com/package/dsh-skin-win2000>（当前 `1.3.3`）
 
 ---
 
@@ -114,7 +114,7 @@ D:\Desktop\fuck\DSH\                 ← 仓库根 = npm 包根 = junction 目�
 | 3D 投影 | `#808080` | 同上，第二层 |
 | 最深投影 | `#404040` | `--dsw-alias-border-l4` |
 | 选中高亮 | `#0A246A` | `--dsw-specific-sidebar-nav-item-active` |
-| **网页链接** | **`#0000FF`** | `--dsw-alias-link` 与 `--shiki-token-link`（98.css 的 `--link-blue`，见坑 20） |
+| **网页链接** | 亮色 **`#0000FF`**，暗色 **`#8EA2FF`** | `--dsw-alias-link` 与 `--shiki-token-link`（98.css 的 `--link-blue`，见坑 20；暗色在 `DARK_OVERRIDES` 单独覆盖） |
 | 提示气泡 | `#FFFFE1` 底 + `#000000` 字 | `--dsw-alias-tooltip-bg` + `[class*="bubble"]` |
 | 代码块 | `#C8C4BC` / 标题条 `#BFBBB2` | `--dsw-alias-markdown-code-block*` |
 | 变更卡片 | `#C8C4BC`，标题带 `#BFBBB2` | `[class*="_card"]` 与 `--changes-fill` |
@@ -237,6 +237,10 @@ D:\Desktop\fuck\DSH\                 ← 仓库根 = npm 包根 = junction 目�
 | 40 | **面板和窗口里写好的 padding 全被改成了 3px 6px** | 全局 padding 规则用 `:is(...)`，参数里的 `[data-dsh-skin-status] span` 把特异性抬到 (0,2,2)，压过面板自己的 (0,1,1)/(0,2,0) 规则 | 改 `:where(...)` 并把整条规则挪到面板/窗口规则之前，特异性降到 (0,1,1)。Chrome 实测：面板按钮 5/10、折叠 0、菜单栏 2/7、输入 2/4、状态栏 2/6、操作按钮 5/12 |
 | 41 | **小加号第一次点不动 / 键盘换档面板跳到左上 / 小屏窗口跑到屏外** | 任意阶段拖动都会置 `dragged`，但只有迷你档消费；键盘触发的 click 坐标是 0,0，被当成鼠标位置；窗口位置保存后不随视口夹取 | `drag.current` 记录 `fromMini`，pointerdown 先清 `dragged`；`cycleStage` 仅在 `event.detail > 0` 时按鼠标坐标重定位；窗口读取、挂载和 resize 时按实测宽高夹取 |
 | 42 | **卸载或重载插件后暗色和点阵选择丢失** | 清理函数调 `project(disabled)` 后又删掉设置键 | 清理只移除 `<style>` 和四个 body 属性，保留 `dsh.skin.win2000`；面板里关闭皮肤仍会照常落盘 |
+| 43 | **暗色下面板按下、停止生成、禁用按钮全都失去颜色** | 暗色通用按钮规则 `:is(button,summary):not(...)` 用 `!important` 强制了背景和文字色，且四个 `:not()` 把特异性抬得很高，压过面板 `aria-pressed`、`停止生成` 红色和组件 `:disabled` 颜色 | 从通用规则删掉背景/文字色，只留浮雕；另加零特异性的 `:where(body[...]) :where(button,summary)` 兜底给无样式按钮。headless Chrome 实测暗色 pressed 回到海军蓝、停止保持红色、禁用文字变暗 |
+| 44 | **暗色链接还是纯蓝 `#0000FF`，几乎看不见** | `#0000FF` 亮度正好 0.5，`mirrorColor()` 镜像后原样返回；暗底对比只有 1.9–2.3:1 | `DARK_OVERRIDES` 单独把两个 link token 设为 `#8EA2FF`（暗底 7.4:1，代码块 6.9:1） |
+| 45 | **禁用输入框和启用看起来一样** | 输入框强制规则用 `!important` 盖住了组件的 `:disabled` 文字色 | 明暗两条输入框规则都加 `:not(:disabled)`；禁用色交回组件与 `--dsw-alias-label-dimmed` |
+| 46 | **弱化文字、空闲点、警告色、diff 标记和状态色互相撞色** | 多个 token 被压成同一个值（如 primary/secondary error 同为 `#CC0000`、`label-primary-dimmed` 与 primary 同为黑/白、空闲点与边框同为 `#ACA899`、warn-secondary 当文字只有 1.64:1） | 拉开各角色：primary-dimmed `#444444`、dimmed `#6B6B6B`、idle `#777264`、placeholder `#555555`、error-secondary `#A80000`、warn-primary `#8A6D00`、warn-secondary `#6F5500`、diff 标记 `#1E6B2E/#A12626`；语法 constant/function 不再复用品牌蓝 `#003C74` |
 
 ---
 
@@ -256,7 +260,7 @@ node tools/probe-dark-settings.mjs 3080  # CDP 实测设置页暗色：黑字压
 
 `tools/probe-dark-settings.mjs` 用快捷键（Ctrl+Alt+`,`，页面内派发 `KeyboardEvent`）打开设置页——点侧栏「设置」入口依赖当时停在哪个界面，探索版探针曾因此误点进别的页面；设置页从 `更多` 菜单也进不去。
 
-`check.mjs` 覆盖：SPEC 常量逐值、样式表逐条（阴影三态、标题栏渐变、11px、无纯白、radius 归零、滚动条、面板/窗口规则、气泡、侧栏凹槽、定位标记排除、链接色）、字体约定、投影属性（含皮肤不写宿主根 `color-scheme`）、**暗色层**（自带属性、暗色立体边框方向、重新声明 ≥180 个色值 token、勾选标记可见）、**面板三档循环**（含"拖动后的 click 不换档"的真实指针流程）、**窗口拖动 + 视口夹取 + 位置记忆 + 双击最大化/还原 + 越界存储位置夹取**、**暗色开关的落盘与属性投影**、窗口示例交互、dispose 清理且保留设置。
+`check.mjs` 覆盖：SPEC 常量逐值、样式表逐条（阴影三态、标题栏渐变、11px、无纯白、radius 归零、滚动条、面板/窗口规则、气泡、侧栏凹槽、定位标记排除、链接色）、字体约定、投影属性（含皮肤不写宿主根 `color-scheme`）、**暗色层**（自带属性、暗色立体边框方向、重新声明 ≥180 个色值 token、勾选标记可见、通用按钮规则不再盖掉状态色、暗色链接与角色分离）、**禁用输入框不被强制文字色覆盖**、**面板三档循环**（含"拖动后的 click 不换档"的真实指针流程）、**窗口拖动 + 视口夹取 + 位置记忆 + 双击最大化/还原 + 越界存储位置夹取**、**暗色开关的落盘与属性投影**、窗口示例交互、dispose 清理且保留设置。
 
 `tools/probe-dark.mjs`：CDP 开无头 Chrome → 读亮色 computed → 点面板「暗色模式」→ 复核 body/侧栏/卡片/面板/菜单/状态栏/窗口示例/输入框的 computed 颜色 → 统计仍渲染 `rgb(212,208,200)` 的元素个数（必须为 0）→ 打开会话确认真实代码块与工具行 → 三张截图（`workspace/dark-mode.png`、`dark-window.png`、`dark-chat.png`）。
 
