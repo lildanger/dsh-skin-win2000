@@ -3,7 +3,7 @@
 DSH Web GUI 的 Windows 2000 皮肤插件。单文件客户端 bundle，无构建步骤。
 
 **仓库**：<https://github.com/lildanger/dsh-skin-win2000>（public）
-**npm**：<https://www.npmjs.com/package/dsh-skin-win2000>（当前 `1.3.1`）
+**npm**：<https://www.npmjs.com/package/dsh-skin-win2000>（当前 `1.3.2`）
 
 ---
 
@@ -17,7 +17,7 @@ DSH Web GUI 的 Windows 2000 皮肤插件。单文件客户端 bundle，无构�
 |---|---|---|
 | 客户端规范与样式 | `node check.mjs` | `ok — spec verified, …` |
 | 宿主字体路由 | `node check-host.mjs` | `ok — host font route serves the bundled face and refuses the rest` |
-| 配色对齐度量表 | `node verify-metrics.mjs` | `全部对齐度量表`、`纯白出现次数: 0` |
+| 配色对齐度量表 | `node verify-metrics.mjs` | `全部对齐度量表`、`纯白出现次数: 0`、退出码 0（有差异为 1） |
 | 语法 | `node --check client.js` | 退出码 0 |
 | **运行时真实生效** | `node tools/probe-live-css.mjs` | `核对 199 个 token: 缺失 0，不一致 0`（199 = 值为色值的 token，见第 7 节坑 17） |
 
@@ -56,10 +56,10 @@ D:\Desktop\fuck\DSH\                 ← 仓库根 = npm 包根 = junction 目�
 └── workspace/            本地脚本与锁文件（已 gitignore，不随包发布）
 ```
 
-**字体服务**（`index.js`）：`ctx.webServer.register({kind:"prefix", path:"/api/dsh-skin-win2000/fonts"})`，`content-type` 按扩展名给（`.woff2` → `font/woff2`）
+**字体服务**（`index.js`）：`ctx.webServer.register({kind:"prefix", path:"/api/dsh-skin-win2000/fonts"})`，只接受包内白名单里的两个 `.woff2`，`content-type` 固定 `font/woff2`。目录请求、白名单外文件、路径穿越一律 404/400；不再读作者本机字体目录，也不发 CORS 头。
 **路径不带尾斜杠**——服务器的匹配规则是 `pathname === prefix || pathname.startsWith(prefix + "/")`，
 存了尾斜杠就要求请求里出现双斜杠，永远匹配不上（详见第 7 节坑 16）。
-解析顺序：**包内 `fonts/` 优先**，作者本机字体目录仅作开发兜底。
+解析：文件名经白名单检查后 `statSync` 必须是普通文件，再 `createReadStream`；流上挂了 `error`，打开失败只销毁响应，不会以未捕获异常打挂宿主。
 
 **安装位置**（本机当前状态）：
 
@@ -88,7 +88,7 @@ D:\Desktop\fuck\DSH\                 ← 仓库根 = npm 包根 = junction 目�
 | `TOKEN_SLOT` / `LUNA_SLOT` / `DARK_SLOT` / `DARK_VAR_SLOT` / `buildStylesheet()` | 运行时把三张 token 表和暗色阶梯注入样式表（坑 2、坑 17） |
 | `STYLESHEET` | 全部 CSS 规则（含 `@font-face`、点阵字体规则和暗色字面量层） |
 | `readSettings` / `writeSettings` | `enabled` + `pixel` + `dark`，存 `dsh.skin.win2000`；**三项都是默认值时删键** |
-| `project()` | 投影到 DOM：`data-dsh-skin` / `-variant` / `-pixel` / `-dark` / `color-scheme`（暗色时 `dark`） |
+| `project()` | 投影到 DOM：`data-dsh-skin` / `-variant` / `-pixel` / `-dark`；**不写**根元素的 `color-scheme`，明暗由皮肤自己的 CSS 声明 |
 | `PALETTES` / `MENUS` | 配色列表（死代码）、窗口示例的菜单数据 |
 | `SPEC` | **规范值常量表**，check 直接断言它 |
 | `ClassicWindow()` | 窗口示例（标题栏 + 三标题按钮 + 菜单栏 + 客户区 + 状态栏 + 操作行）；标题栏可拖动、双击最大化/还原 |
@@ -180,12 +180,12 @@ D:\Desktop\fuck\DSH\                 ← 仓库根 = npm 包根 = junction 目�
 | `dsh.skin.win2000.window` | `{ x, y }`——窗口示例拖到的视口坐标；键不存在 = CSS 默认（居中，`left:50%` + `translateX(-50%)`） |
 
 - **默认：皮肤开启 + 点阵字体开启 + 暗色关闭**。
-- **暗色模式**：面板里一行开关，只切 `data-dsh-skin-dark` 与 `color-scheme`。位置、档位、字体都不受影响；关皮肤时四个属性一起移除。
+- **暗色模式**：面板里一行开关，只切 `data-dsh-skin-dark`；`color-scheme` 由皮肤自己的 `body` 规则给出（默认 `light`，带暗色属性时 `dark`），不碰宿主根元素的内联值。位置、档位、字体都不受影响；关皮肤时四个属性一起移除，`color-scheme` 随属性自动失效、交还宿主。
 - **面板三档循环**：标题栏右侧按钮点击循环 0→1→2→0；**最小档的小 ＋ 本身也是拖动把手**，拖动超过 3px 只记位置、**不换档**（坑 19）。换档时以**点击处的鼠标坐标**为准：`requestAnimationFrame` 里量出新档按钮的中心，反推面板 `x/y` 写回，所以不管怎么缩，开关都停在点击的位置（坑 36）。拖动钳制：左/上留 8px 抓取余量，**右/下允许贴到屏幕边缘（0px）**，`tools/probe-edge.mjs` 实测面板与窗口示例的右边缘都能到 `innerWidth`。
 - **双击标题栏**把面板位置重置回右下角。
 - **窗口示例**：标题栏按住即可拖到视口任意位置（pointer capture，和面板同一套手势），拖动时按窗口实际宽高夹在视口内；`pointerup` 才写 localStorage。**双击标题栏或点 `□`** 最大化 —— 内联 `left/top/right/bottom:0` + `width/height:auto` 铺满视口；再双击或再点一次还原，**回到原来拖到的坐标**，不会位移。最大化期间标题栏拖动被忽略，避免把铺满的窗口拖歪。
-- 关闭皮肤 = 移除四个属性、释放 `color-scheme`；面板与窗口因自包含而**保持 2000 外观**。
-- 卸载插件会移除 `<style>`、清属性、删设置键 `dsh.skin.win2000`；面板与窗口位置键保留，下次装回来还在原处。
+- 关闭皮肤 = 移除四个属性（`color-scheme` 的明暗自随属性失效，不写根元素）；面板与窗口因自包含而**保持 2000 外观**。
+- 卸载插件会移除 `<style>`、清四个 body 属性；设置键 `dsh.skin.win2000` 以及面板/窗口位置键**全部保留**，下次装回来保持原样。
 
 **为什么不注册主题**：DSH「设置 → 通用 → 外观」那一行写死 `light/dark/system`，第三方主题 id 进不去，皮肤因此自己驱动 `body` 属性。
 
@@ -232,6 +232,11 @@ D:\Desktop\fuck\DSH\                 ← 仓库根 = npm 包根 = junction 目�
 | 36 | **面板换档后档位自己跳回去、面板莫名上移** | 换档后 `requestAnimationFrame` 里的回调闭包捕获的是**点击前那次渲染**的 `ui`，其中 `chrome({x,y})` 展开旧 `ui`，把刚写入的 `stage` 又写回旧值；视口钳制同时按写死的 240px 估面板高度，展开时把面板顶到上面 | 用 `uiRef` 保存最新 `ui` 再合并；面板宽高一律用 `getBoundingClientRect()` 实测后再钳制。验证脚本 `tools/probe-panel-fold.mjs` 在真实界面里连点三次，断言按钮中心偏移 ≤2px |
 | 24 | PowerShell 吃掉/误解脚本内容 | here-string 里的反引号、引号、`!` 会被解析 | **用 `write` 工具写脚本文件**，再 `node 脚本` 执行；提交消息用 `git commit -F 文件` |
 | 37 | **暗色模式下某些地方还是亮底 / token 没变** | ① 暗色 token 块最初放在 light token 块旁边，`check.mjs` 按"暗色注释之前"切亮色表时把暗色声明算进了亮色计数；② 字面量颜色（立体边框、滚动条贴图、面板/窗口）不读 token，只镜像 token 改不到它们 | ① 三张 token 表全部放在样式表末尾的暗色注释之后，亮色计数只切注释之前；② 字面量规则在末尾再写一层，选择器带 `[data-dsh-skin-dark]`，立体边框换成 `--dsh-skin-shadow-*` 的暗色值（方向不变） |
+| 38 | **字体路由能读本机任意文件，目录请求还会打挂宿主** | 旧路由把用户字体目录和 `D:\fontwork` 当兜底且不校验扩展名；`createReadStream` 无 error 监听，目录会触发 `EISDIR` 未捕获异常 | 发布版只允许包内两个 woff2（`FONT_NAMES` 白名单）；`statSync().isFile()` 后才写 200；流挂 `error` → `res.destroy()`；去掉本机目录与 CORS 头。`check-host.mjs` 验证白名单外真实文件也是 404 |
+| 39 | **皮肤卸掉后宿主深色主题的原生控件变亮；宿主切主题后皮肤的原生控件变暗** | 皮肤和 DSH ThemePresenter 都写 `document.documentElement.style.colorScheme`，互相覆盖；卸载时清空还会抹掉宿主的值 | 不再碰根元素内联样式；皮肤在 `body[data-dsh-skin]` 上声明 `color-scheme: light`，暗色属性下 `dark`。Chrome 实测：宿主 root=dark 时皮肤 body 仍为 light，开暗色为 dark |
+| 40 | **面板和窗口里写好的 padding 全被改成了 3px 6px** | 全局 padding 规则用 `:is(...)`，参数里的 `[data-dsh-skin-status] span` 把特异性抬到 (0,2,2)，压过面板自己的 (0,1,1)/(0,2,0) 规则 | 改 `:where(...)` 并把整条规则挪到面板/窗口规则之前，特异性降到 (0,1,1)。Chrome 实测：面板按钮 5/10、折叠 0、菜单栏 2/7、输入 2/4、状态栏 2/6、操作按钮 5/12 |
+| 41 | **小加号第一次点不动 / 键盘换档面板跳到左上 / 小屏窗口跑到屏外** | 任意阶段拖动都会置 `dragged`，但只有迷你档消费；键盘触发的 click 坐标是 0,0，被当成鼠标位置；窗口位置保存后不随视口夹取 | `drag.current` 记录 `fromMini`，pointerdown 先清 `dragged`；`cycleStage` 仅在 `event.detail > 0` 时按鼠标坐标重定位；窗口读取、挂载和 resize 时按实测宽高夹取 |
+| 42 | **卸载或重载插件后暗色和点阵选择丢失** | 清理函数调 `project(disabled)` 后又删掉设置键 | 清理只移除 `<style>` 和四个 body 属性，保留 `dsh.skin.win2000`；面板里关闭皮肤仍会照常落盘 |
 
 ---
 
@@ -240,8 +245,8 @@ D:\Desktop\fuck\DSH\                 ← 仓库根 = npm 包根 = junction 目�
 ```powershell
 cd D:\Desktop\fuck\DSH
 node --check client.js          # 语法
-node check.mjs                  # 250 条亮色声明 / 规范值 / 字体约定 / 暗色层 / 面板三档 / 窗口拖动与最大化 / dispose
-node check-host.mjs             # 宿主字体路由：供包内字体、404 未知、拒绝穿越
+node check.mjs                  # 250 条亮色声明 / 规范值 / 字体约定 / 暗色层 / 面板三档 / 窗口拖动与最大化 / 越界夹取 / dispose 保留设置
+node check-host.mjs             # 宿主字体路由：白名单供包内字体、404 未知、拒绝穿越与白名单外文件
 node verify-metrics.mjs         # 对照度量表，纯白必须为 0
 node tools/probe-live-css.mjs   # 浏览器里核对注入后的样式表（需要 Chrome + DSH 在跑）
 node tools/probe-window-drag.mjs 3080   # CDP 真拖动窗口：位移、夹取、刷新记忆、双击最大化/还原
@@ -251,7 +256,7 @@ node tools/probe-dark-settings.mjs 3080  # CDP 实测设置页暗色：黑字压
 
 `tools/probe-dark-settings.mjs` 用快捷键（Ctrl+Alt+`,`，页面内派发 `KeyboardEvent`）打开设置页——点侧栏「设置」入口依赖当时停在哪个界面，探索版探针曾因此误点进别的页面；设置页从 `更多` 菜单也进不去。
 
-`check.mjs` 覆盖：SPEC 常量逐值、样式表逐条（阴影三态、标题栏渐变、11px、无纯白、radius 归零、滚动条、面板/窗口规则、气泡、侧栏凹槽、定位标记排除、链接色）、字体约定、投影属性、**暗色层**（自带属性、暗色立体边框方向、重新声明 ≥180 个色值 token、勾选标记可见）、**面板三档循环**（含"拖动后的 click 不换档"的真实指针流程）、**窗口拖动 + 视口夹取 + 位置记忆 + 双击最大化/还原**、**暗色开关的落盘与属性投影**、窗口示例交互、dispose 清理。
+`check.mjs` 覆盖：SPEC 常量逐值、样式表逐条（阴影三态、标题栏渐变、11px、无纯白、radius 归零、滚动条、面板/窗口规则、气泡、侧栏凹槽、定位标记排除、链接色）、字体约定、投影属性（含皮肤不写宿主根 `color-scheme`）、**暗色层**（自带属性、暗色立体边框方向、重新声明 ≥180 个色值 token、勾选标记可见）、**面板三档循环**（含"拖动后的 click 不换档"的真实指针流程）、**窗口拖动 + 视口夹取 + 位置记忆 + 双击最大化/还原 + 越界存储位置夹取**、**暗色开关的落盘与属性投影**、窗口示例交互、dispose 清理且保留设置。
 
 `tools/probe-dark.mjs`：CDP 开无头 Chrome → 读亮色 computed → 点面板「暗色模式」→ 复核 body/侧栏/卡片/面板/菜单/状态栏/窗口示例/输入框的 computed 颜色 → 统计仍渲染 `rgb(212,208,200)` 的元素个数（必须为 0）→ 打开会话确认真实代码块与工具行 → 三张截图（`workspace/dark-mode.png`、`dark-window.png`、`dark-chat.png`）。
 
@@ -340,7 +345,7 @@ npm view dsh-skin-win2000@<新版本> version
 5. **字体由皮肤接管**：点阵开关打开时（默认）`unsciiCJKV18` 覆盖全局字体并把字号抬到 16px；关掉才回到用户字体。
 6. **直角是通杀的**：头像、状态圆点、开关滑块都会变方。
 7. **粗体只能靠叠印**：字体只有一个字重，必须配合 `optimizeSpeed` 才实心。若真需要 Bold 字重，得给字体造一个（advance 必须逐字等于 8px）。
-8. **宿主端 MIME 需要重启才对**：`index.js` 的改动只有重启 DSH 才生效（进程内仍是旧代码）。旧版只认 `.otf`，其余一律 `font/ttf` —— Chromium 容忍，Safari/Firefox 可能拒绝。判断方法：`Get-NetTCPConnection -LocalPort 3080` 拿进程启动时间，与 `index.js` 的修改时间对比。
+8. **宿主端字体路由要重启才对**：`index.js` 的改动只有重启 DSH 才生效（进程内仍是旧代码）。现在路由只接受包内白名单里的两个 `.woff2` 并固定 `font/woff2`，不再读本机字体目录；判断方法：`Get-NetTCPConnection -LocalPort 3080` 拿进程启动时间，与 `index.js` 的修改时间对比。
 9. **截图是实拍但环境是你本机**：`docs/screenshots/` 由 `tools/capture.mjs` 抓取，用的是你的点阵字体与配色设置，所以**字体观感与你一致、与别人可能不同**。
 
 ---

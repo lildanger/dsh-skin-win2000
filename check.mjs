@@ -83,6 +83,7 @@ const plugin = bundle.factory((id) => {
             return [states[index], (next) => { states[index] = next; }];
         },
         useRef: (initial) => ({ current: initial ?? null }),
+        useEffect: (fn) => { fn(); },
     };
 });
 
@@ -291,7 +292,9 @@ assert(css.includes("--dsw-linear-gradient-think:linear-gradient(180deg,#D4D0C8"
 equal(body.getAttribute("data-dsh-skin"), "win2000", "apply must dress the document");
 equal(body.getAttribute("data-dsh-skin-variant"), "luna", "the skin is Windows 2000 Luna");
 equal(body.getAttribute("data-dsh-skin-pixel"), "unsciicjkv", "apply must turn the CJKV18 face on");
-equal(attributes.get("color-scheme"), "light", "the skin must pin the light color scheme");
+assert(css.includes("color-scheme:light"), "the skin must declare the light color scheme on itself");
+assert(css.includes('body[data-dsh-skin="win2000"][data-dsh-skin-dark]{color-scheme:dark}'), "dark mode must declare the dark color scheme on itself");
+equal(attributes.get("color-scheme"), undefined, "applying the skin must not overwrite the host's root color-scheme");
 assert(slots.includes("shell.overlay#dsh-skin-win2000-settings"), "the settings panel must be registered into shell.overlay");
 
 // ---- the specimen window ------------------------------------------------
@@ -438,13 +441,13 @@ equal(body.getAttribute("data-dsh-skin-dark"), null, "dark mode must start off")
 panel = render("settings", plugin.SkinSettings);
 row(panel, "暗色模式").props.onClick();
 equal(body.getAttribute("data-dsh-skin-dark"), "win2000", "the dark row must flag the document");
-equal(attributes.get("color-scheme"), "dark", "dark mode must pin the dark color scheme");
+equal(attributes.get("color-scheme"), undefined, "dark mode must not overwrite the host's root color-scheme");
 equal(JSON.parse(storage.get("dsh.skin.win2000")).dark, true, "dark mode must be remembered");
 panel = render("settings", plugin.SkinSettings);
 assert(row(panel, "暗色模式").props["aria-pressed"] === "true", "the dark row must read as selected while on");
 row(panel, "暗色模式").props.onClick();
 equal(body.getAttribute("data-dsh-skin-dark"), null, "turning dark off must clear the attribute");
-equal(attributes.get("color-scheme"), "light", "turning dark off must return to the light scheme");
+equal(attributes.get("color-scheme"), undefined, "turning dark off must leave the host's root color-scheme alone");
 equal(storage.get("dsh.skin.win2000"), undefined, "the default light state must leave no settings behind");
 
 // The code face is not adjustable: it follows the interface face, and the
@@ -463,7 +466,7 @@ row(panel, "启用皮肤").props.onClick();
 equal(body.getAttribute("data-dsh-skin"), null, "switching the skin off must strip every attribute");
 equal(body.getAttribute("data-dsh-skin-variant"), null, "switching off must clear the palette attribute");
 equal(body.getAttribute("data-dsh-skin-pixel"), null, "switching off must clear the pixel font attribute");
-equal(attributes.get("color-scheme"), "", "switching off must release the color scheme");
+equal(attributes.get("color-scheme"), undefined, "switching off must not touch the host's root color-scheme");
 row(render("settings", plugin.SkinSettings), "启用皮肤").props.onClick();
 equal(body.getAttribute("data-dsh-skin"), "win2000", "switching back on must dress the document again");
 
@@ -535,10 +538,42 @@ mini.props.onClick();
 panel = render("settings", plugin.SkinSettings);
 equal(panel.props["data-dsh-skin-mini"], undefined, "a click without movement must still expand the panel");
 
+// A drag in an earlier stage must not arm the "swallow the trailing click"
+// flag that only the mini button consumes.
+panel = render("settings", plugin.SkinSettings);
+const dragBar = find(panel, (child) => child.props?.["data-dsh-skin-panelbar"] !== undefined);
+dragBar.props.onPointerDown(fakePointer(200, 200));
+dragBar.props.onPointerMove(fakePointer(260, 240));
+dragBar.props.onPointerUp(fakePointer(260, 240));
+panel = render("settings", plugin.SkinSettings);
+find(panel, (child) => child.props?.["data-dsh-skin-fold"] !== undefined).props.onClick();
+panel = render("settings", plugin.SkinSettings);
+find(panel, (child) => child.props?.["data-dsh-skin-fold"] !== undefined).props.onClick();
+panel = render("settings", plugin.SkinSettings);
+const miniAfterDrag = find(panel, (child) => child.props?.["data-dsh-skin-fold"] !== undefined);
+assert(miniAfterDrag !== null, "the stage must reach the mini button after the folds");
+miniAfterDrag.props.onClick();
+panel = render("settings", plugin.SkinSettings);
+equal(panel.props["data-dsh-skin-mini"], undefined, "a drag in the full panel must not swallow the mini button's next click");
+
+// A remembered position from a larger viewport is clamped when read back.
+storage.set("dsh.skin.win2000.window", JSON.stringify({ x: 5000, y: 5000 }));
+const clampedWindow = render("window-clamped", plugin.ClassicWindow);
+equal(clampedWindow.props.style.left, "860px", "a stored window position must clamp to the viewport width");
+equal(clampedWindow.props.style.top, "540px", "a stored window position must clamp to the viewport height");
+storage.delete("dsh.skin.win2000.window");
+
+// Dispose restores the stock look but leaves the user's choices stored.
+panel = render("settings", plugin.SkinSettings);
+row(panel, "暗色模式").props.onClick();
+assert(JSON.parse(storage.get("dsh.skin.win2000")).dark === true, "dark mode must be stored before dispose");
 for (const cleanup of effects) cleanup();
 equal(body.getAttribute("data-dsh-skin"), null, "dispose must strip the skin attribute");
-equal(attributes.get("color-scheme"), "", "dispose must release the color scheme");
-equal(storage.get("dsh.skin.win2000"), undefined, "dispose must drop the remembered choices");
+equal(body.getAttribute("data-dsh-skin-variant"), null, "dispose must strip the palette attribute");
+equal(body.getAttribute("data-dsh-skin-pixel"), null, "dispose must strip the pixel font attribute");
+equal(body.getAttribute("data-dsh-skin-dark"), null, "dispose must strip the dark attribute");
+equal(attributes.get("color-scheme"), undefined, "dispose must not touch the host's root color-scheme");
+assert(JSON.parse(storage.get("dsh.skin.win2000")).dark === true, "dispose must keep the remembered choices");
 
 // The blanket text rule matches every descendant with `*`, which also matches the
 // icon svg; the icon rule names `svg` and must outrank it, or icons turn light.

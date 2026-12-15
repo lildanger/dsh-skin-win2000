@@ -1,7 +1,6 @@
-import { createReadStream, existsSync } from "node:fs";
-import { dirname, join, normalize, sep } from "node:path";
+import { createReadStream, statSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { homedir } from "node:os";
 
 /** Required host service: without it there is nowhere to serve fonts from. */
 export const inject = ["webServer"];
@@ -11,29 +10,12 @@ const PACKAGE_ROOT = dirname(fileURLToPath(import.meta.url));
 const BUNDLED = join(PACKAGE_ROOT, "fonts");
 
 /**
- * Font resolution order. The bundled copy comes first so every installation
- * renders identically; the author's local font directories remain as a fallback
- * for development, where a family may exist that this package does not ship.
+ * The only files this route serves. Both ship inside the package, so every
+ * installation renders identically and a request can never read a file kept
+ * beside the package or in the user's font folders.
  */
-const LOCAL_DIRS = [
-    join(homedir(), "AppData", "Local", "Microsoft", "Windows", "Fonts"),
-    "D:\\fontwork",
-];
-
-/** Only a bare file name is accepted, which is what keeps the path from escaping. */
-const safeName = (raw) => {
-    let decoded;
-    try {
-        decoded = decodeURIComponent(raw);
-    } catch {
-        return null;
-    }
-    if (decoded === "" || decoded === "." || decoded === "..") return null;
-    const base = normalize(decoded).replace(/^([/\\])+/, "");
-    if (base === "" || base === "." || base === "..") return null;
-    if (base.includes("..") || base.includes(sep) || base.includes("/")) return null;
-    return base;
-};
+const FONT_NAMES = new Set(["unsciiCJKV18.woff2", "unscii8Tall.woff2"]);
+const FONT_PREFIX = "/api/dsh-skin-win2000/fonts/";
 
 export function apply(ctx) {
     ctx.effect(() =>
@@ -45,30 +27,43 @@ export function apply(ctx) {
             path: "/api/dsh-skin-win2000/fonts",
             handler: (req, res) => {
                 const url = new URL(req.url, "http://localhost");
-                const raw = url.pathname.replace(/^\/api\/dsh-skin-win2000\/fonts\/?/, "");
-                const name = safeName(raw);
-                if (name === null) {
+                const raw = url.pathname.startsWith(FONT_PREFIX) ? url.pathname.slice(FONT_PREFIX.length) : "";
+                let name;
+                try {
+                    name = decodeURIComponent(raw);
+                } catch {
                     res.writeHead(400, { "content-type": "text/plain" });
                     res.end("Bad font name");
                     return;
                 }
-                const candidates = [join(BUNDLED, name), ...LOCAL_DIRS.map((dir) => join(dir, name))];
-                const found = candidates.find((candidate) => existsSync(candidate));
-                if (found === undefined) {
+                if (!FONT_NAMES.has(name)) {
+                    res.writeHead(404, { "content-type": "text/plain" });
+                    res.end("Font not found");
+                    return;
+                }
+                const file = join(BUNDLED, name);
+                let stat;
+                try {
+                    stat = statSync(file);
+                } catch {
+                    res.writeHead(404, { "content-type": "text/plain" });
+                    res.end("Font not found");
+                    return;
+                }
+                if (!stat.isFile()) {
                     res.writeHead(404, { "content-type": "text/plain" });
                     res.end("Font not found");
                     return;
                 }
                 res.writeHead(200, {
-                    "content-type": name.endsWith(".woff2")
-                        ? "font/woff2"
-                        : name.endsWith(".otf")
-                          ? "font/otf"
-                          : "font/ttf",
+                    "content-type": "font/woff2",
                     "cache-control": "public, max-age=604800, immutable",
-                    "access-control-allow-origin": "*",
                 });
-                createReadStream(found).pipe(res);
+                const stream = createReadStream(file);
+                /* The file can disappear between the stat and the open, and a
+                   stream error with no listener would take the host down. */
+                stream.on("error", () => { res.destroy(); });
+                stream.pipe(res);
             },
         }),
     );

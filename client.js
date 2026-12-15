@@ -474,6 +474,7 @@ body[data-dsh-skin="win2000"]{${TOKEN_SLOT}
   --dsw-corner-shape:round;
   font-size:11px;
   -webkit-font-smoothing:none;
+  color-scheme:light;
 }
 body[data-dsh-skin="win2000"][data-dsh-skin-variant="luna"]{@@LUNA@@}
 body[data-dsh-skin="win2000"] *::selection{background:#0A246A !important;color:#EDEDED !important}
@@ -532,6 +533,10 @@ body[data-dsh-skin="win2000"] *::-webkit-scrollbar,body[data-dsh-skin="win2000"]
 body[data-dsh-skin="win2000"] [class*="_sidebarCol"]{border-right:0 !important;box-shadow:inset -1px 0 0 #808080,inset -2px 0 0 #F5F5F5 !important}
 body[data-dsh-skin="win2000"] [class$="_handle"]:hover{background:#D4D0C8 !important;box-shadow:inset -1px 0 0 #808080,inset -2px 0 0 #F5F5F5 !important}
 body[data-dsh-skin="win2000"] [class$="_handle"][data-dragging]{background:#C8C4BC !important;box-shadow:inset -1px 0 0 #808080,inset -2px 0 0 #F5F5F5 !important}
+/* Normalise control padding for the host's controls. :where() keeps this rule at
+   the attribute's own weight, and it sits before the skin's own component rules,
+   so their deliberately different paddings still win. */
+body[data-dsh-skin="win2000"] :where(input,textarea,select,button,summary,th,td,legend,[role="button"],[role="tab"],[role="option"],[role="textbox"],[contenteditable="true"],[data-dsh-skin-label],[data-dsh-skin-status] span,[data-dsh-skin-input]){padding-inline-start:6px;padding-inline-end:6px;padding-block-start:3px;padding-block-end:3px}
 [data-dsh-skin-panel]{position:fixed;right:12px;bottom:12px;z-index:30;display:flex;flex-direction:column;gap:3px;align-items:stretch;color:#000 !important;background:#D4D0C8 !important;border:0 !important;border-radius:0 !important;box-shadow:inset 1px 1px 0 #F5F5F5,inset -1px -1px 0 #000000,inset 2px 2px 0 #DFDFDF,inset -2px -2px 0 #808080 !important;padding:4px;min-width:148px;font-family:inherit;font-size:11px}
 [data-dsh-skin-panel] > button{display:flex;align-items:center;gap:6px;padding:5px 10px;text-align:left;font-family:inherit;font-size:11px;color:inherit;background:#D4D0C8 !important;border:0 !important;border-radius:0 !important;box-shadow:inset 1px 1px 0 #F5F5F5,inset -1px -1px 0 #000000,inset 2px 2px 0 #DFDFDF,inset -2px -2px 0 #808080 !important;cursor:pointer}
 [data-dsh-skin-panel] > button:hover{box-shadow:inset 1px 1px 0 #F5F5F5,inset -1px -1px 0 #000000,inset 2px 2px 0 #DFDFDF,inset -2px -2px 0 #808080,inset 0 0 0 100px #0A246A1a}
@@ -603,7 +608,6 @@ body[data-dsh-skin="win2000"][data-dsh-skin-pixel] :is(strong,b){text-shadow:1px
 [data-dsh-skin-window] [data-dsh-skin-actions] button:active{box-shadow:inset 1px 1px 0 #000000,inset -1px -1px 0 #F5F5F5,inset 2px 2px 0 #808080,inset -2px -2px 0 #DFDFDF}
 [data-dsh-skin-window] [data-dsh-skin-actions] button:focus-visible{outline:1px dotted #000;outline-offset:-4px}
 [data-dsh-skin-panel] *,[data-dsh-skin-window] *{border-radius:0 !important}
-body[data-dsh-skin="win2000"] :is(input,textarea,select,button,summary,th,td,legend,[role="button"],[role="tab"],[role="option"],[role="textbox"],[contenteditable="true"],[data-dsh-skin-label],[data-dsh-skin-status] span,[data-dsh-skin-input]){padding-inline-start:6px;padding-inline-end:6px;padding-block-start:3px;padding-block-end:3px}
 body[data-dsh-skin="win2000"] pre{padding:10px 12px !important;line-height:1.45 !important}
 body[data-dsh-skin="win2000"] code:not(pre code){padding:1px 4px !important}
 body[data-dsh-skin="win2000"] blockquote{padding:4px 12px !important;border-left:2px solid #808080 !important;margin:8px 0 !important}
@@ -650,6 +654,7 @@ body[data-dsh-skin="win2000"][data-dsh-skin="win2000"] :is([aria-selected="true"
    keep the light palette's own spacing, paper is the field colour. */
 body[data-dsh-skin="win2000"][data-dsh-skin-dark]{@@DARK@@}
 body[data-dsh-skin="win2000"][data-dsh-skin-dark]{@@DARKVARS@@;--dsh-skin-sheen:#A6CAF01f;--dsh-skin-shadow-raised:inset 1px 1px 0 var(--dsh-dark-light),inset -1px -1px 0 #000000,inset 2px 2px 0 var(--dsh-dark-face),inset -2px -2px 0 var(--dsh-dark-shadow);--dsh-skin-shadow-sunken:inset 1px 1px 0 var(--dsh-dark-shadow),inset -1px -1px 0 var(--dsh-dark-light),inset 2px 2px 0 #000000,inset -2px -2px 0 var(--dsh-dark-face);--dsh-skin-shadow-active:inset 1px 1px 0 #000000,inset -1px -1px 0 var(--dsh-dark-light),inset 2px 2px 0 var(--dsh-dark-shadow),inset -2px -2px 0 var(--dsh-dark-face);background-color:var(--dsh-dark-surface) !important;color:#EDEDED !important}
+body[data-dsh-skin="win2000"][data-dsh-skin-dark]{color-scheme:dark}
 body[data-dsh-skin="win2000"][data-dsh-skin-dark] *::selection{background:#26418C !important;color:#EDEDED !important}
 body[data-dsh-skin="win2000"][data-dsh-skin-dark] :is(button,summary):not([aria-selected="true"]):not([aria-current="true"]):not([data-selected="true"]):not([class*="_selected"]){color:#EDEDED !important;background:var(--dsh-dark-surface) !important;box-shadow:var(--dsh-skin-shadow-raised)}
 body[data-dsh-skin="win2000"][data-dsh-skin-dark] :is(button,summary):hover{box-shadow:var(--dsh-skin-shadow-raised),inset 0 0 0 100px var(--dsh-skin-sheen)}
@@ -763,7 +768,6 @@ body[data-dsh-skin="win2000"][data-dsh-skin-dark] [data-dsh-skin-window] [data-d
                 body.removeAttribute("data-dsh-skin-pixel");
                 body.removeAttribute("data-dsh-skin-dark");
             }
-            document.documentElement.style.colorScheme = settings.enabled ? (settings.dark ? "dark" : "light") : "";
             writeSettings(settings);
         }
 
@@ -813,11 +817,22 @@ body[data-dsh-skin="win2000"][data-dsh-skin-dark] [data-dsh-skin-window] [data-d
          */
         /** Where the specimen window was dragged; null keeps the centred CSS default. */
         const WINDOW_KEY = "dsh.skin.win2000.window";
+        /** Fallback size for the first render, before the window node can be measured. */
+        const WINDOW_DEFAULT_WIDTH = 420;
+        const WINDOW_DEFAULT_HEIGHT = 260;
+        const clampWindowPos = (pos, width, height) => {
+            const viewportWidth = (typeof window !== "undefined" && window.innerWidth) || 1280;
+            const viewportHeight = (typeof window !== "undefined" && window.innerHeight) || 800;
+            return {
+                x: Math.min(Math.max(0, pos.x), Math.max(0, viewportWidth - width)),
+                y: Math.min(Math.max(0, pos.y), Math.max(0, viewportHeight - height)),
+            };
+        };
         const readWindowPos = () => {
             try {
                 const parsed = JSON.parse(localStorage.getItem(WINDOW_KEY) ?? "null");
                 return Number.isFinite(parsed?.x) && Number.isFinite(parsed?.y)
-                    ? { x: parsed.x, y: parsed.y }
+                    ? clampWindowPos({ x: parsed.x, y: parsed.y }, WINDOW_DEFAULT_WIDTH, WINDOW_DEFAULT_HEIGHT)
                     : null;
             } catch {
                 return null;
@@ -841,6 +856,26 @@ body[data-dsh-skin="win2000"][data-dsh-skin-dark] [data-dsh-skin-window] [data-d
             const [pos, setPos] = React.useState(readWindowPos);
             const [maxed, setMaxed] = React.useState(false);
             const drag = React.useRef(null);
+            const rootRef = React.useRef(null);
+
+            // A position remembered on a larger screen (or left behind by a shrinking
+            // viewport) must not leave the window off-screen forever.
+            React.useEffect(() => {
+                const clamp = () => {
+                    if (maxed || pos === null) return;
+                    const node = rootRef.current;
+                    const width = node?.offsetWidth || WINDOW_DEFAULT_WIDTH;
+                    const height = node?.offsetHeight || WINDOW_DEFAULT_HEIGHT;
+                    const next = clampWindowPos(pos, width, height);
+                    if (next.x === pos.x && next.y === pos.y) return;
+                    setPos(next);
+                    writeWindowPos(next);
+                };
+                clamp();
+                if (typeof window === "undefined" || typeof window.addEventListener !== "function") return;
+                window.addEventListener("resize", clamp);
+                return () => window.removeEventListener("resize", clamp);
+            }, [pos, maxed]);
 
             // The title bar drags the window anywhere in the viewport. The stylesheet
             // centres it by default; once moved, an inline position takes over.
@@ -858,12 +893,11 @@ body[data-dsh-skin="win2000"][data-dsh-skin-dark] [data-dsh-skin-window] [data-d
             };
             const onTitlePointerMove = (event) => {
                 if (drag.current === null) return;
-                const maxX = Math.max(0, (window.innerWidth || 1280) - drag.current.width);
-                const maxY = Math.max(0, (window.innerHeight || 800) - drag.current.height);
-                const next = {
-                    x: Math.min(Math.max(0, event.clientX - drag.current.dx), maxX),
-                    y: Math.min(Math.max(0, event.clientY - drag.current.dy), maxY),
-                };
+                const next = clampWindowPos(
+                    { x: event.clientX - drag.current.dx, y: event.clientY - drag.current.dy },
+                    drag.current.width,
+                    drag.current.height,
+                );
                 drag.current.next = next;
                 setPos(next);
             };
@@ -927,6 +961,7 @@ body[data-dsh-skin="win2000"][data-dsh-skin-dark] [data-dsh-skin-window] [data-d
                 "data-dsh-skin-inactive": inactive ? "true" : "false",
                 role: "dialog",
                 "aria-label": "Windows 2000 窗口示例",
+                ref: rootRef,
                 style: maxed
                     ? { left: "0px", top: "0px", right: "0px", bottom: "0px", width: "auto", height: "auto", transform: "none" }
                     : pos === null ? undefined : { left: pos.x + "px", top: pos.y + "px", transform: "none" },
@@ -1015,6 +1050,7 @@ body[data-dsh-skin="win2000"][data-dsh-skin-dark] [data-dsh-skin-window] [data-d
             // Drag from anywhere on the title bar; pointer capture keeps the
             // gesture alive when the cursor leaves the small strip.
             const onPointerDown = (event, fromMini = false) => {
+                dragged.current = false;
                 if (!fromMini && event.target.closest("[data-dsh-skin-fold]") !== null) return;
                 const panel = event.currentTarget.parentElement;
                 const rect = panel.getBoundingClientRect();
@@ -1024,6 +1060,7 @@ body[data-dsh-skin="win2000"][data-dsh-skin-dark] [data-dsh-skin-window] [data-d
                     startX: event.clientX,
                     startY: event.clientY,
                     moved: false,
+                    fromMini,
                 };
                 event.currentTarget.setPointerCapture(event.pointerId);
             };
@@ -1039,6 +1076,7 @@ body[data-dsh-skin="win2000"][data-dsh-skin-dark] [data-dsh-skin-window] [data-d
             const onPointerUp = (event) => {
                 if (drag.current === null) return;
                 const moved = drag.current.moved;
+                const fromMini = drag.current.fromMini;
                 drag.current = null;
                 event.currentTarget.releasePointerCapture(event.pointerId);
                 if (!moved) return;
@@ -1047,7 +1085,7 @@ body[data-dsh-skin="win2000"][data-dsh-skin-dark] [data-dsh-skin-window] [data-d
                 chrome({ x: rect.left, y: rect.top });
                 // The browser still emits a click after this pointerup; the mini
                 // button would read it as a stage change and reopen the panel.
-                dragged.current = true;
+                dragged.current = fromMini;
             };
 
             // Viewport clamping keeps the panel on screen. Sizes are measured from the
@@ -1075,7 +1113,9 @@ body[data-dsh-skin="win2000"][data-dsh-skin-dark] [data-dsh-skin-window] [data-d
              * grows and shrinks around it instead of sliding sideways.
              */
             const cycleStage = (event) => {
-                const point = typeof event?.clientX === "number" && typeof event?.clientY === "number"
+                // Keyboard activation dispatches a click whose coordinates are 0,0;
+                // pinning the button there would fling the panel to the top-left.
+                const point = (event?.detail ?? 0) > 0 && typeof event?.clientX === "number" && typeof event?.clientY === "number"
                     ? { x: event.clientX, y: event.clientY }
                     : null;
                 const next = (ui.stage + 1) % 3;
@@ -1198,12 +1238,13 @@ body[data-dsh-skin="win2000"][data-dsh-skin-dark] [data-dsh-skin-window] [data-d
                 project(readSettings());
                 return () => {
                     tag.remove();
-                    project({ enabled: false, variant: "luna", pixel: false, dark: false });
-                    try {
-                        localStorage.removeItem(STORAGE_KEY);
-                    } catch {
-                        /* nothing to release when storage is unavailable */
-                    }
+                    /* Unloading restores the stock look but keeps the remembered
+                       choices, so loading the skin again comes back as it was. */
+                    const body = document.body;
+                    body.removeAttribute(SKIN_ATTRIBUTE);
+                    body.removeAttribute("data-dsh-skin-variant");
+                    body.removeAttribute("data-dsh-skin-pixel");
+                    body.removeAttribute("data-dsh-skin-dark");
                 };
             }, "dsh-skin-win2000: stylesheet and settings");
             ctx.slots.inject("shell.overlay", () => ctx.slots.register({
@@ -1222,7 +1263,3 @@ body[data-dsh-skin="win2000"][data-dsh-skin-dark] [data-dsh-skin-window] [data-d
         return module.exports;
     },
 });
-
-
-
-

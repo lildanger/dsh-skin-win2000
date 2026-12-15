@@ -3,6 +3,7 @@
 // it runs without a restart.
 import { Writable } from "node:stream";
 import { createRequire } from "node:module";
+import { writeFileSync, rmSync } from "node:fs";
 import assert from "node:assert/strict";
 
 const require = createRequire(import.meta.url);
@@ -63,6 +64,7 @@ assert.equal(font.status, 200, "the bundled font must be served");
 assert.equal(font.headers["content-type"], "font/woff2", "a .woff2 must be typed as font/woff2");
 assert.ok(font.body.length > 1_000_000, `the served font must be the real file, got ${font.body.length} bytes`);
 assert.equal(font.body.subarray(0, 4).toString("latin1"), "wOF2", "the payload must be a WOFF2, not an error page");
+assert.equal(font.headers["access-control-allow-origin"], undefined, "the font route must not be readable cross-origin");
 console.log(`  ok  bundled font: ${font.body.length} bytes, ${font.headers["content-type"]}`);
 
 // A font this package does not ship resolves from nowhere: 404, not a crash.
@@ -82,5 +84,16 @@ for (const url of [
     assert.ok(!res.body.includes("dsh-skin-win2000"), `${url} must not leak a file`);
 }
 console.log("  ok  traversal attempts refused");
+
+// Only the packaged faces are served: another real file in the font directory stays private.
+const stray = new URL("./fonts/not-shipped.woff2", import.meta.url);
+writeFileSync(stray, "not a font");
+try {
+    const refused = await fetchRoute("/api/dsh-skin-win2000/fonts/not-shipped.woff2");
+    assert.equal(refused.status, 404, "a file outside the allowlist must 404");
+} finally {
+    rmSync(stray, { force: true });
+}
+console.log("  ok  files outside the allowlist: 404");
 
 console.log("ok — host font route serves the bundled face and refuses the rest");

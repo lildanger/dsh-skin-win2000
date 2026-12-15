@@ -1,14 +1,13 @@
 # Bundled font
 
 Two faces ship here: `unsciiCJKV18.woff2` renders body text (Chinese and English
-alike, so mixed lines share a baseline), and `unscii8Tall.woff2` renders code —
-`pre`, `code`, `kbd` and `samp` — where an 8-pixel-tall monospaced bitmap belongs.
-The tall face carries a `unicode-range` spanning every non-CJK block it actually
-holds — Latin and Latin-1, general punctuation, sub/superscripts, currency, arrows,
-maths operators, box drawing, block elements, geometric shapes, misc symbols and the
-PUA private-use area — so a code block's trees, blocks and arrows are 8px tall like
-the English beside them. Chinese, kana and fullwidth forms are deliberately left out
-of that range, so text inside a code block still falls back to CJKV18.
+alike, so mixed lines share a baseline); it is also the face used for code, so a
+mixed line is one 8x16 face. `unscii8Tall.woff2` is an 8-pixel-tall Latin companion
+that is still declared in `client.js` but is not referenced by any rule: nothing
+downloads it until a rule names the family. Its `unicode-range` spans Latin and
+Latin-1, general punctuation, sub/superscripts, currency, arrows, maths operators,
+box drawing, block elements, geometric shapes, misc symbols and the PUA
+private-use area; Chinese, kana and fullwidth forms are deliberately left out.
 
 ## Why it is bundled
 
@@ -19,9 +18,11 @@ screen. Shipping the file inside the package is what makes every installation
 render identically: the `@font-face` in `client.js` names no `local()` source first,
 so the bundled copy is what everyone gets.
 
-The host half (`index.js`) serves the file from this directory at
-`/api/dsh-skin-win2000/fonts/unsciiCJKV18.woff2`, which is the only URL the
-stylesheet requests.
+The host half (`index.js`) serves the bundled files from this directory at
+`/api/dsh-skin-win2000/fonts/unsciiCJKV18.woff2` (the URL the active pixel-font
+rule requests) and `/api/dsh-skin-win2000/fonts/unscii8Tall.woff2` (declared but
+unused). The route only accepts those two names; it does not read the machine's
+font directory.
 
 ## Format and size
 

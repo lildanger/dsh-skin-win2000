@@ -53,8 +53,8 @@ It does not approximate the era — it takes its values from the era's metric ta
 - **16px square scrollbar** — grey trough with a stippled track, raised thumb, sunken while dragging
 - **Stop is red** — Send and Stop share one button class, so the skin keys on `aria-label`; pausing turns the control a solid `#CC0000`
 - **The settings panel** — bottom-right, dragged by its title bar (position remembered), collapsible, with the skin switch, the palette choice, the dark-mode switch and a classic window specimen; the specimen itself drags too, and a title-bar double click maximises or restores it
-- **Dark mode (off by default)** — one row in the panel. Same geometry, same bevels, only the paint changes: surfaces drop to a warm `#1A1815` - one step above pure black, the exact mirror of the light surface - sunken fields to `#090909`, cards to `#201E1A`, while the title-bar gradient, the navy selection and the three-step shading all stay. `color-scheme` flips to `dark` so native controls and scrollbars follow
-- **Your typeface is left alone** — the skin sets no `font-family` anywhere except the Marlett symbol glyphs in the window title buttons. Font and size stay entirely under your DSH font settings
+- **Dark mode (off by default)** — one row in the panel. Same geometry, same bevels, only the paint changes: surfaces drop to a warm `#1A1815` - one step above pure black, the exact mirror of the light surface - sunken fields to `#090909`, cards to `#201E1A`, while the title-bar gradient, the navy selection and the three-step shading all stay. The skin declares `color-scheme: dark` on itself (without touching the host's root setting) so native controls and scrollbars follow
+- **The bitmap face is switchable** — the bundled `unsciiCJKV18` bitmap face is on by default (16px, Chinese and English on one baseline); turn **Bitmap font** off in the panel to hand font and size entirely back to your DSH settings
 - **No build step** — plain JavaScript, one file, refresh to apply
 
 ## Install

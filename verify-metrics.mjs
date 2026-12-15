@@ -53,5 +53,7 @@ metric("3D 投影 ButtonShadow", "#808080", hexOf(declared("--dsh-skin-shadow-ra
 metric("最深投影 DarkShadow", "#404040", hexOf(declared("--dsw-alias-border-l4")));
 metric("选中项 Highlight", "#0A246A", hexOf(declared("--dsw-specific-sidebar-nav-item-active")));
 metric("工作区 Window", "#D4D0C8", hexOf(declared("--dsw-alias-bg-layer-1")));
-console.log("  纯白出现次数: " + (css.match(/#FFFFFF/gi) ?? []).length);
+const whites = (css.match(/#FFFFFF/gi) ?? []).length;
+console.log("  纯白出现次数: " + whites);
 console.log(diffs === 0 ? "  全部对齐度量表" : "  " + diffs + " 项待确认");
+if (diffs !== 0 || whites !== 0) process.exitCode = 1;
